@@ -1,0 +1,676 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,'Anthropic Sans',sans-serif);color:var(--color-text-primary);background:transparent}
+.tabs{display:flex;gap:6px;padding:16px 16px 0}
+.tab{padding:8px 20px;border-radius:8px 8px 0 0;border:0.5px solid var(--color-border-secondary);border-bottom:none;cursor:pointer;font-size:14px;font-weight:500;background:var(--color-background-secondary);color:var(--color-text-secondary);transition:all .2s}
+.tab.active{background:var(--color-background-primary);color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.panel{display:none;padding:24px;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:0 8px 8px 8px;margin:0 16px 16px}
+.panel.active{display:block}
+.role-header{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:16px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.role-badge{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.role-title{font-size:20px;font-weight:500}
+.role-sub{font-size:13px;color:var(--color-text-secondary);margin-top:2px}
+.section{margin-bottom:22px}
+.section-title{font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-secondary);margin-bottom:10px}
+.step{display:flex;gap:12px;padding:10px 12px;background:var(--color-background-secondary);border-radius:8px;margin-bottom:8px}
+.step-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0;margin-top:1px}
+.step-body{flex:1}
+.step-title{font-size:14px;font-weight:500;margin-bottom:2px}
+.step-desc{font-size:13px;color:var(--color-text-secondary);line-height:1.5}
+.notif-box{border-radius:8px;padding:12px 14px;margin-bottom:8px;border:0.5px solid}
+.notif-box.info{background:var(--color-background-info);border-color:var(--color-border-info);color:var(--color-text-info)}
+.notif-box.warn{background:var(--color-background-warning);border-color:var(--color-border-warning);color:var(--color-text-warning)}
+.notif-box.success{background:var(--color-background-success);border-color:var(--color-border-success);color:var(--color-text-success)}
+.notif-box.danger{background:var(--color-background-danger);border-color:var(--color-border-danger);color:var(--color-text-danger)}
+.notif-title{font-size:13px;font-weight:500;margin-bottom:3px}
+.notif-desc{font-size:13px;line-height:1.5}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:500;margin:2px}
+.p-red{background:#FCEBEB;color:#A32D2D}
+.p-purple{background:#EEEDFE;color:#3C3489}
+.p-orange{background:#FAEEDA;color:#854F0B}
+.p-green{background:#EAF3DE;color:#3B6D11}
+.p-gray{background:#F1EFE8;color:#5F5E5A}
+.status-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tip{font-size:12px;color:var(--color-text-secondary);background:var(--color-background-secondary);border-left:3px solid var(--color-border-info);padding:8px 12px;border-radius:0 6px 6px 0;line-height:1.5;margin-top:6px}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:18px 0}
+.faq{border-radius:8px;overflow:hidden;margin-bottom:8px}
+.faq-q{padding:10px 14px;background:var(--color-background-secondary);cursor:pointer;font-size:13px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+.faq-a{padding:10px 14px;font-size:13px;color:var(--color-text-secondary);line-height:1.6;border-top:0.5px solid var(--color-border-tertiary);display:none;background:var(--color-background-primary)}
+.faq-a.open{display:block}
+.chevron{font-size:10px;transition:transform .2s}
+.chevron.open{transform:rotate(180deg)}
+.flow-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.flow-arrow{font-size:14px;color:var(--color-text-secondary)}
+.img-placeholder{width:100%;height:80px;background:var(--color-background-secondary);border:1px dashed var(--color-border-secondary);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--color-text-secondary);margin-top:8px}
+
+.lang-switch{display:flex;gap:8px;justify-content:flex-end;padding:10px 16px 0}
+.lang-btn{padding:6px 14px;border-radius:999px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;font-size:12px;font-weight:600}
+.lang-btn.active{background:var(--color-background-primary);color:var(--color-text-primary);border-color:var(--color-border-primary)}
+</style>
+<div class="tabs">
+<div class="tab active" onclick="switchTab('operator')"><span class="i18n" data-en="Operator" data-th="ผู้แจ้งงาน">Operator</span></div>
+<div class="tab" onclick="switchTab('planner')"><span class="i18n" data-en="Planner" data-th="ผู้วางแผน">Planner</span></div>
+<div class="tab" onclick="switchTab('technician')"><span class="i18n" data-en="Technician" data-th="ช่างซ่อม">Technician</span></div>
+</div><div class="lang-switch"><button class="lang-btn active" data-lang="EN" type="button">English</button><button class="lang-btn" data-lang="TH" type="button">ไทย</button></div>
+<!-- OPERATOR PANEL -->
+<div class="panel active" id="panel-operator">
+<div class="role-header">
+<div class="role-badge" style="background:#FCEBEB">🧑‍🏭</div>
+<div>
+<div class="role-title"><span class="i18n" data-en="Operator Guide" data-th="คู่มือผู้แจ้งงาน">Operator Guide</span></div>
+<div class="role-sub"><span class="i18n" data-en="For factory floor staff who spot and report machine problems" data-th="สำหรับพนักงานหน้างานที่พบปัญหาเครื่องจักรและแจ้งซ่อม">For factory floor staff who spot and report machine problems</span></div>
+</div>
+</div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="What is your job in this app?" data-th="หน้าที่ของคุณในแอปนี้คืออะไร">What is your job in this app?</span></div>
+<div class="step">
+<div class="step-num" style="background:#FCEBEB;color:#A32D2D">1</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="You report the problem" data-th="คุณเป็นคนแจ้งปัญหา">You report the problem</span></div>
+<div class="step-desc"><span class="i18n" data-en="When a machine breaks or acts strangely, you open the app and submit a report. That's the start of the whole repair process." data-th="เมื่อเครื่องเสียหรือทำงานผิดปกติ ให้เปิดแอปแล้วส่งรายการแจ้งซ่อม นี่คือจุดเริ่มต้นของกระบวนการซ่อมทั้งหมด">When a machine breaks or acts strangely, you open the app and submit a report. That's the start of the whole repair process.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#FCEBEB;color:#A32D2D">2</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="You confirm the fix" data-th="คุณเป็นคนยืนยันผลงานซ่อม">You confirm the fix</span></div>
+<div class="step-desc"><span class="i18n" data-en='Once the technician finishes the repair and marks it done, the app will ask you: "Is the problem actually fixed?" You say yes or no.' data-th='เมื่อช่างซ่อมงานเสร็จและส่งงานแล้ว แอปจะถามคุณว่า "ปัญหาแก้ไขเรียบร้อยจริงหรือไม่" จากนั้นคุณเลือก ใช่ หรือ ไม่ใช่'>Once the technician finishes the repair and marks it done, the app will ask you: "Is the problem actually fixed?" You say yes or no.</span></div>
+</div>
+</div>
+</div>
+<div class="divider"></div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="How to report a problem — step by step" data-th="วิธีแจ้งปัญหา — ทีละขั้นตอน">How to report a problem — step by step</span></div>
+<div class="step">
+<div class="step-num" style="background:#FCEBEB;color:#A32D2D">1</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en='Tap the blue "New Job" button' data-th='กดปุ่มสีน้ำเงิน "งานใหม่"'>Tap the blue "New Job" button</span></div>
+<div class="step-desc"><span class="i18n" data-en="It is on the main screen. This opens a form for you to fill in." data-th="ปุ่มนี้อยู่ที่หน้าหลัก เมื่อกดแล้วจะเปิดฟอร์มให้คุณกรอกข้อมูล">It is on the main screen. This opens a form for you to fill in.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#FCEBEB;color:#A32D2D">2</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Choose the machine name" data-th="เลือกชื่อเครื่องจักร">Choose the machine name</span></div>
+<div class="step-desc"><span class="i18n" data-en='Pick from the dropdown list. If you cannot find the machine, choose "Other (Type new)" and type the name. Then tap the blue OK button to save it so others can use it next time.' data-th='เลือกจากรายการดรอปดาวน์ ถ้าไม่พบชื่อเครื่อง ให้เลือก "อื่นๆ (พิมพ์ชื่อใหม่)" แล้วพิมพ์ชื่อเครื่อง จากนั้นกดปุ่ม OK สีน้ำเงินเพื่อบันทึกไว้ให้คนอื่นเลือกใช้ได้ครั้งต่อไป'>Pick from the dropdown list. If you cannot find the machine, choose "Other (Type new)" and type the name. Then tap the blue OK button to save it so others can use it next time.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#FCEBEB;color:#A32D2D">3</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Set the start time" data-th="ตั้งเวลาเริ่ม">Set the start time</span></div>
+<div class="step-desc"><span class="i18n" data-en="Pick the date and hour when the problem started (or when you noticed it). This field already defaults to right now, so you only need to change it if the problem started earlier." data-th="เลือกวันที่และเวลาที่ปัญหาเริ่มเกิดขึ้น หรือเวลาที่คุณพบปัญหา ช่องนี้จะตั้งเป็นเวลาปัจจุบันให้อัตโนมัติ ถ้าปัญหาเกิดก่อนหน้านั้นค่อยเปลี่ยน">Pick the date and hour when the problem started (or when you noticed it). This field already defaults to right now, so you only need to change it if the problem started earlier.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#FCEBEB;color:#A32D2D">4</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Describe the problem" data-th="อธิบายปัญหา">Describe the problem</span></div>
+<div class="step-desc"><span class="i18n" data-en="Write clearly what is wrong — unusual sounds, error codes, leaks, anything you see. The more detail, the faster the technician can fix it." data-th="เขียนให้ชัดว่าเกิดอะไรขึ้น เช่น มีเสียงผิดปกติ มีรหัสเออเรอร์ มีน้ำรั่ว หรือสิ่งที่คุณเห็น ยิ่งละเอียด ช่างยิ่งแก้ได้เร็ว">Write clearly what is wrong — unusual sounds, error codes, leaks, anything you see. The more detail, the faster the technician can fix it.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#FCEBEB;color:#A32D2D">5</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Enter your name (Submitted by)" data-th="กรอกชื่อของคุณ (ผู้แจ้งงาน)">Enter your name (Submitted by)</span></div>
+<div class="step-desc"><span class="i18n" data-en="Type your full name so the team knows who reported it." data-th="พิมพ์ชื่อจริงของคุณเพื่อให้ทีมรู้ว่าใครเป็นผู้แจ้งงาน">Type your full name so the team knows who reported it.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#FCEBEB;color:#A32D2D">6</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Add a photo (optional but helpful)" data-th="เพิ่มรูปภาพ (ไม่บังคับแต่ช่วยมาก)">Add a photo (optional but helpful)</span></div>
+<div class="step-desc"><span class="i18n" data-en="Tap the photo area to take a picture of the broken part. A photo helps the technician arrive prepared." data-th="กดที่พื้นที่อัปโหลดรูปเพื่อถ่ายส่วนที่เสีย รูปภาพช่วยให้ช่างเตรียมตัวก่อนเข้าซ่อมได้">Tap the photo area to take a picture of the broken part. A photo helps the technician arrive prepared.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#FCEBEB;color:#A32D2D">7</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Tap Submit" data-th="กดปุ่มส่งงาน">Tap Submit</span></div>
+<div class="step-desc"><span class="i18n" data-en='Your report is sent. The planner and technician both receive a notification automatically. You will see the job appear in your list with the status "Reported".' data-th='เมื่อส่งแล้ว รายการจะแจ้งไปยังแพลนเนอร์และช่างโดยอัตโนมัติ และคุณจะเห็นงานนี้ในรายการพร้อมสถานะ "รายงานแล้ว"'>Your report is sent. The planner and technician both receive a notification automatically. You will see the job appear in your list with the status "Reported".</span></div>
+</div>
+</div>
+<div class="tip"><span class="i18n" data-en="You can edit your report within 10 minutes of submitting, in case you made a mistake. After that it is locked for editing by you." data-th="คุณสามารถแก้ไขรายการที่แจ้งได้ภายใน 10 นาทีหลังส่ง หากกรอกผิด หลังจากนั้นระบบจะล็อกไม่ให้คุณแก้ไขเอง">You can edit your report within 10 minutes of submitting, in case you made a mistake. After that it is locked for editing by you.</span></div>
+</div>
+<div class="divider"></div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="Status colours — what they mean" data-th="สีของสถานะ — หมายความว่าอะไร">Status colours — what they mean</span></div>
+<div class="status-row">
+<span class="pill p-red"><span class="i18n" data-en="Reported" data-th="รายงานแล้ว">Reported</span></span><span class="i18n" data-en="You submitted it. Waiting for a technician to be assigned." data-th="คุณส่งรายการแล้ว กำลังรอแพลนเนอร์มอบหมายช่าง">You submitted it. Waiting for a technician to be assigned.</span></div>
+<div class="status-row">
+<span class="pill p-purple"><span class="i18n" data-en="Assigned" data-th="มอบหมายแล้ว">Assigned</span></span><span class="i18n" data-en="A planner has assigned a technician. Repair scheduled." data-th="แพลนเนอร์ได้มอบหมายช่างแล้ว และมีการกำหนดแผนซ่อมเรียบร้อย">A planner has assigned a technician. Repair scheduled.</span></div>
+<div class="status-row">
+<span class="pill p-orange"><span class="i18n" data-en="Rework" data-th="งานแก้ไข">Rework</span></span><span class="i18n" data-en="You rejected the repair. The technician will try again." data-th="คุณไม่ยอมรับงานซ่อม ช่างจะกลับมาแก้ไขอีกครั้ง">You rejected the repair. The technician will try again.</span></div>
+<div class="status-row">
+<span class="pill p-green"><span class="i18n" data-en="Service Completed" data-th="ซ่อมเสร็จแล้ว">Service Completed</span></span><span class="i18n" data-en="Technician says it is fixed. Waiting for your confirmation." data-th="ช่างแจ้งว่าซ่อมเสร็จแล้ว กำลังรอคุณยืนยัน">Technician says it is fixed. Waiting for your confirmation.</span></div>
+<div class="status-row">
+<span class="pill p-gray"><span class="i18n" data-en="Done" data-th="เสร็จสมบูรณ์">Done</span></span><span class="i18n" data-en="You confirmed it is fixed. Job closed." data-th="คุณยืนยันแล้วว่าแก้ไขเรียบร้อย งานนี้ปิดแล้ว">You confirmed it is fixed. Job closed.</span></div>
+</div>
+<div class="divider"></div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="When you get a notification — confirming the repair" data-th="เมื่อคุณได้รับการแจ้งเตือน — การยืนยันงานซ่อม">When you get a notification — confirming the repair</span></div>
+<div class="notif-box success">
+<div class="notif-title"><span class="i18n" data-en="You will get a notification saying the repair is complete" data-th="คุณจะได้รับแจ้งเตือนว่างานซ่อมเสร็จแล้ว">You will get a notification saying the repair is complete</span></div>
+<div class="notif-desc"><span class="i18n" data-en='This happens when the technician finishes work on a machine you reported. Open the app, find the job, and you will see a big overlay screen asking: "Is the repair complete and the work area cleared?"' data-th='เมื่อช่างทำงานเสร็จในเครื่องที่คุณเป็นคนแจ้ง ให้เปิดแอปและเข้าไปที่งานนั้น แล้วคุณจะเห็นหน้าต่างถามว่า "ซ่อมเรียบร้อยแล้ว และพื้นที่ทำงานเรียบร้อยหรือยัง"'>This happens when the technician finishes work on a machine you reported. Open the app, find the job, and you will see a big overlay screen asking: "Is the repair complete and the work area cleared?"</span></div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EAF3DE;color:#3B6D11">✓</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Tap Yes — if the machine works correctly" data-th="กด ใช่ — ถ้าเครื่องทำงานปกติแล้ว">Tap Yes — if the machine works correctly</span></div>
+<div class="step-desc"><span class="i18n" data-en='The job closes with status "Done". Work is complete. Well done!' data-th='งานจะถูกปิดด้วยสถานะ "เสร็จสมบูรณ์" ถือว่าจบงานเรียบร้อย'>The job closes with status "Done". Work is complete. Well done!</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#FCEBEB;color:#A32D2D">✗</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Tap No — if the machine still has a problem" data-th="กด ไม่ใช่ — ถ้าเครื่องยังมีปัญหาอยู่">Tap No — if the machine still has a problem</span></div>
+<div class="step-desc"><span class="i18n" data-en='The job goes back to "Rework" status. The planner will reschedule another repair attempt. Do not worry — your "No" is helpful, not a complaint.' data-th='งานจะกลับไปเป็นสถานะ "งานแก้ไข" และแพลนเนอร์จะจัดรอบซ่อมใหม่ การกด "ไม่ใช่" เป็นข้อมูลที่ช่วยงาน ไม่ใช่การร้องเรียน'>The job goes back to "Rework" status. The planner will reschedule another repair attempt. Do not worry — your "No" is helpful, not a complaint.</span></div>
+</div>
+</div>
+</div>
+<div class="divider"></div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="Searching and sorting your jobs" data-th="การค้นหาและเรียงลำดับงานของคุณ">Searching and sorting your jobs</span></div>
+<div class="step">
+<div class="step-num" style="background:#F1EFE8;color:#5F5E5A">★</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Use the search bar to find a machine" data-th="ใช้ช่องค้นหาเพื่อหาเครื่องจักร">Use the search bar to find a machine</span></div>
+<div class="step-desc"><span class="i18n" data-en="Type the beginning of the machine name to filter the list instantly." data-th="พิมพ์ชื่อเครื่องช่วงต้น รายการจะถูกกรองทันที">Type the beginning of the machine name to filter the list instantly.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#F1EFE8;color:#5F5E5A">★</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Switch between Active Jobs and History" data-th="สลับระหว่างงานที่กำลังดำเนินการกับประวัติ">Switch between Active Jobs and History</span></div>
+<div class="step-desc"><span class="i18n" data-en="Tabs at the top of the list. Active = not yet fully completed. History = Done jobs only." data-th="ใช้แท็บด้านบนของรายการ Active = งานที่ยังไม่เสร็จสมบูรณ์ และ History = งานที่เสร็จแล้วเท่านั้น">Tabs at the top of the list. Active = not yet fully completed. History = Done jobs only.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#F1EFE8;color:#5F5E5A">★</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Use the sort icon to change the order" data-th="ใช้ไอคอนเรียงลำดับเพื่อเปลี่ยนลำดับ">Use the sort icon to change the order</span></div>
+<div class="step-desc"><span class="i18n" data-en='Tap the sort button in the top-right area to cycle through different sort orders — by status type. Useful when you want to see "Reported" jobs first.' data-th='กดปุ่มเรียงลำดับมุมขวาบนเพื่อสลับรูปแบบการเรียงตามสถานะ เหมาะเมื่อคุณต้องการดูงาน "รายงานแล้ว" ก่อน'>Tap the sort button in the top-right area to cycle through different sort orders — by status type. Useful when you want to see "Reported" jobs first.</span></div>
+</div>
+</div>
+</div>
+<div class="divider"></div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="Common questions" data-th="คำถามที่พบบ่อย">Common questions</span></div>
+<div class="faq" id="faq-o1">
+<div class="faq-q" onclick="toggleFaq('faq-o1')"><span class="i18n" data-en="I submitted the wrong machine name. What do I do?" data-th="ฉันส่งชื่อเครื่องผิด ต้องทำอย่างไร">I submitted the wrong machine name. What do I do?</span><span class="chevron" id="ch-faq-o1">▼</span></div>
+<div class="faq-a" id="body-faq-o1"><span class="i18n" data-en="You have 10 minutes after submitting to edit your report. Open the job, tap the edit (pencil) icon at the top right, and fix the mistake. After 10 minutes, contact your planner to correct it." data-th="หลังส่งงานแล้ว คุณมีเวลา 10 นาทีในการแก้ไขรายการ ให้เปิดงานนั้นแล้วกดไอคอนแก้ไขรูปดินสอมุมขวาบนเพื่อแก้ข้อมูล หากเกิน 10 นาที ให้ติดต่อแพลนเนอร์ช่วยแก้ไข">You have 10 minutes after submitting to edit your report. Open the job, tap the edit (pencil) icon at the top right, and fix the mistake. After 10 minutes, contact your planner to correct it.</span></div>
+</div>
+<div class="faq" id="faq-o2">
+<div class="faq-q" onclick="toggleFaq('faq-o2')"><span class="i18n" data-en="The machine I want to report is not in the list." data-th="เครื่องที่ฉันต้องการแจ้งไม่มีอยู่ในรายการ">The machine I want to report is not in the list.</span><span class="chevron" id="ch-faq-o2">▼</span></div>
+<div class="faq-a" id="body-faq-o2"><span class="i18n" data-en='Select "Other (Type new)" from the machine dropdown. A text field appears — type the machine name, then tap the OK button. The new machine is saved and you can use it immediately. It will appear in the list for everyone next time.' data-th='ให้เลือก "อื่นๆ (พิมพ์ชื่อใหม่)" จากรายการเครื่อง แล้วช่องพิมพ์จะปรากฏขึ้น ให้พิมพ์ชื่อเครื่องและกดปุ่ม OK เครื่องใหม่นี้จะถูกบันทึกและใช้งานได้ทันที รวมถึงจะขึ้นให้ทุกคนเลือกได้ครั้งถัดไป'>Select "Other (Type new)" from the machine dropdown. A text field appears — type the machine name, then tap the OK button. The new machine is saved and you can use it immediately. It will appear in the list for everyone next time.</span></div>
+</div>
+<div class="faq" id="faq-o3">
+<div class="faq-q" onclick="toggleFaq('faq-o3')"><span class="i18n" data-en="I do not see the confirmation popup for a completed job." data-th="ฉันไม่เห็นหน้าต่างยืนยันงานที่ซ่อมเสร็จ">I do not see the confirmation popup for a completed job.</span><span class="chevron" id="ch-faq-o3">▼</span></div>
+<div class="faq-a" id="body-faq-o3"><span class="i18n" data-en='Tap the refresh icon at the top right of the main screen to load the latest data. Then open the job — the popup appears automatically when the status is "Service Completed" and the job was originally reported by you.' data-th='กดไอคอนรีเฟรชมุมขวาบนของหน้าหลักเพื่อโหลดข้อมูลล่าสุด จากนั้นเปิดงานนั้นใหม่ หน้าต่างยืนยันจะเด้งขึ้นอัตโนมัติเมื่อสถานะเป็น "ซ่อมเสร็จแล้ว" และงานนั้นคุณเป็นคนแจ้ง'>Tap the refresh icon at the top right of the main screen to load the latest data. Then open the job — the popup appears automatically when the status is "Service Completed" and the job was originally reported by you.</span></div>
+</div>
+<div class="faq" id="faq-o4">
+<div class="faq-q" onclick="toggleFaq('faq-o4')"><span class="i18n" data-en="Can I switch the app language?" data-th="ฉันสามารถสลับภาษาในแอปได้ไหม">Can I switch the app language?</span><span class="chevron" id="ch-faq-o4">▼</span></div>
+<div class="faq-a" id="body-faq-o4"><span class="i18n" data-en='Yes. At the bottom of the main screen you will see a "TH" toggle. Tap it to switch between Thai and English at any time.' data-th='ได้ ที่ด้านล่างของหน้าหลักจะมีปุ่ม "TH" ให้กดเพื่อสลับระหว่างภาษาไทยและภาษาอังกฤษได้ตลอดเวลา'>Yes. At the bottom of the main screen you will see a "TH" toggle. Tap it to switch between Thai and English at any time.</span></div>
+</div>
+</div>
+</div>
+<!-- PLANNER PANEL -->
+<div class="panel" id="panel-planner">
+<div class="role-header">
+<div class="role-badge" style="background:#EEEDFE">📋</div>
+<div>
+<div class="role-title"><span class="i18n" data-en="Planner Guide" data-th="คู่มือแพลนเนอร์">Planner Guide</span></div>
+<div class="role-sub"><span class="i18n" data-en="For supervisors who assign technicians, schedule repairs, and close jobs" data-th="สำหรับหัวหน้างานหรือผู้วางแผนที่มอบหมายช่าง กำหนดแผนซ่อม และปิดงาน">For supervisors who assign technicians, schedule repairs, and close jobs</span></div>
+</div>
+</div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="What is your job in this app?" data-th="หน้าที่ของคุณในแอปนี้คืออะไร">What is your job in this app?</span></div>
+<div class="step">
+<div class="step-num" style="background:#EEEDFE;color:#3C3489">1</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Receive and assign reported jobs" data-th="รับงานที่ถูกแจ้งและมอบหมายงาน">Receive and assign reported jobs</span></div>
+<div class="step-desc"><span class="i18n" data-en="When an operator reports a broken machine, you get a notification. Your task is to open that job and assign a technician, a planned date, a due date, and a job type." data-th="เมื่อผู้แจ้งงานส่งรายการเครื่องเสีย คุณจะได้รับแจ้งเตือน หน้าที่ของคุณคือเปิดงานนั้น แล้วกำหนดช่าง วันที่วางแผน วันครบกำหนด และประเภทงาน">When an operator reports a broken machine, you get a notification. Your task is to open that job and assign a technician, a planned date, a due date, and a job type.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EEEDFE;color:#3C3489">2</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Create your own jobs (planned maintenance)" data-th="สร้างงานของคุณเอง (งานบำรุงรักษาตามแผน)">Create your own jobs (planned maintenance)</span></div>
+<div class="step-desc"><span class="i18n" data-en="You can also create jobs proactively — for scheduled maintenance that does not come from an operator report." data-th="คุณสามารถสร้างงานเองล่วงหน้าได้ สำหรับงานบำรุงรักษาตามแผนที่ไม่ได้มาจากการแจ้งของผู้ใช้งานเครื่อง">You can also create jobs proactively — for scheduled maintenance that does not come from an operator report.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EEEDFE;color:#3C3489">3</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Confirm or reject non-operator repairs" data-th="ยืนยันหรือปฏิเสธงานซ่อมที่ไม่ได้มาจากผู้แจ้งงาน">Confirm or reject non-operator repairs</span></div>
+<div class="step-desc"><span class="i18n" data-en="For jobs you created (not from an operator report), when a technician marks the repair complete, you receive a notification to confirm or send it back for rework." data-th="สำหรับงานที่คุณเป็นผู้สร้างเอง เมื่อช่างซ่อมส่งว่างานเสร็จ คุณจะได้รับแจ้งเตือนเพื่อยืนยันหรือส่งกลับไปแก้ไข">For jobs you created (not from an operator report), when a technician marks the repair complete, you receive a notification to confirm or send it back for rework.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EEEDFE;color:#3C3489">4</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Manage rework and reschedule" data-th="จัดการงานแก้ไขและกำหนดแผนใหม่">Manage rework and reschedule</span></div>
+<div class="step-desc"><span class="i18n" data-en="If a repair is rejected, you can assign a different technician, change the planned date, and update the due date." data-th="หากงานซ่อมถูกปฏิเสธ คุณสามารถเปลี่ยนช่าง เปลี่ยนวันที่วางแผน และอัปเดตวันครบกำหนดได้">If a repair is rejected, you can assign a different technician, change the planned date, and update the due date.</span></div>
+</div>
+</div>
+</div>
+<div class="divider"></div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="Your dashboard — tabs explained" data-th="แดชบอร์ดของคุณ — ความหมายของแต่ละแท็บ">Your dashboard — tabs explained</span></div>
+<div class="step">
+<div class="step-num" style="background:#EEEDFE;color:#3C3489">R</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Recent" data-th="ล่าสุด">Recent</span></div>
+<div class="step-desc"><span class="i18n" data-en="All active jobs that need attention — Reported, Assigned, Rework, and Service Completed (your own jobs). Sorted newest first." data-th="งานที่ยังต้องติดตามทั้งหมด เช่น รายงานแล้ว มอบหมายแล้ว งานแก้ไข และซ่อมเสร็จแล้ว (เฉพาะงานที่คุณสร้าง) โดยเรียงงานใหม่ล่าสุดก่อน">All active jobs that need attention — Reported, Assigned, Rework, and Service Completed (your own jobs). Sorted newest first.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#FCEBEB;color:#A32D2D">!</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="OverDue" data-th="เกินกำหนด">OverDue</span></div>
+<div class="step-desc"><span class="i18n" data-en="Jobs where the due date has already passed and are not yet Done. These need urgent action." data-th="งานที่เลยวันครบกำหนดแล้วและยังไม่เสร็จสมบูรณ์ งานกลุ่มนี้ต้องรีบดำเนินการ">Jobs where the due date has already passed and are not yet Done. These need urgent action.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#FAEEDA;color:#854F0B">D</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="DueToday" data-th="ครบกำหนดวันนี้">DueToday</span></div>
+<div class="step-desc"><span class="i18n" data-en="Jobs that are due to be completed today. Check these first thing each morning." data-th="งานที่ต้องเสร็จภายในวันนี้ ควรตรวจดูเป็นอย่างแรกทุกเช้า">Jobs that are due to be completed today. Check these first thing each morning.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EEEDFE;color:#3C3489">A</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Assigned" data-th="มอบหมายแล้ว">Assigned</span></div>
+<div class="step-desc"><span class="i18n" data-en="Jobs already handed to technicians. Good for checking progress." data-th="งานที่ส่งต่อให้ช่างแล้ว เหมาะสำหรับใช้ติดตามความคืบหน้า">Jobs already handed to technicians. Good for checking progress.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#F1EFE8;color:#5F5E5A">H</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="History" data-th="ประวัติ">History</span></div>
+<div class="step-desc"><span class="i18n" data-en="Fully completed (Done) jobs. Useful for records and reports." data-th="งานที่เสร็จสมบูรณ์แล้วทั้งหมด เหมาะสำหรับดูย้อนหลังและทำรายงาน">Fully completed (Done) jobs. Useful for records and reports.</span></div>
+</div>
+</div>
+</div>
+<div class="divider"></div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="How to assign a reported job — step by step" data-th="วิธีมอบหมายงานที่ถูกแจ้ง — ทีละขั้นตอน">How to assign a reported job — step by step</span></div>
+<div class="step">
+<div class="step-num" style="background:#EEEDFE;color:#3C3489">1</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="You receive a notification" data-th="คุณได้รับการแจ้งเตือน">You receive a notification</span></div>
+<div class="step-desc"><span class="i18n" data-en="Whenever an operator submits a new report, you are notified automatically. Open the app and go to your dashboard." data-th="ทุกครั้งที่มีการแจ้งงานใหม่ ระบบจะแจ้งเตือนคุณอัตโนมัติ ให้เปิดแอปแล้วไปที่แดชบอร์ด">Whenever an operator submits a new report, you are notified automatically. Open the app and go to your dashboard.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EEEDFE;color:#3C3489">2</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en='Tap the job with status "Reported"' data-th='กดงานที่มีสถานะ "รายงานแล้ว"'>Tap the job with status "Reported"</span></div>
+<div class="step-desc"><span class="i18n" data-en="This opens the job detail screen where you can see all the information the operator entered." data-th="ระบบจะเปิดหน้ารายละเอียดงาน ซึ่งคุณสามารถดูข้อมูลทั้งหมดที่ผู้แจ้งงานกรอกไว้">This opens the job detail screen where you can see all the information the operator entered.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EEEDFE;color:#3C3489">3</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Tap the pencil (edit) icon" data-th="กดไอคอนแก้ไขรูปดินสอ">Tap the pencil (edit) icon</span></div>
+<div class="step-desc"><span class="i18n" data-en='This opens the edit form in "Assign" mode. You will see fields for all the details you need to fill.' data-th='ระบบจะเปิดฟอร์มแก้ไขในโหมด "มอบหมายงาน" และคุณจะเห็นช่องข้อมูลที่ต้องกรอกทั้งหมด'>This opens the edit form in "Assign" mode. You will see fields for all the details you need to fill.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EEEDFE;color:#3C3489">4</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Fill in the assignment details" data-th="กรอกรายละเอียดการมอบหมายงาน">Fill in the assignment details</span></div>
+<div class="step-desc"><span class="i18n" data-en="You must complete: Job Type (type of repair work), Planned Date (when work will happen), Due Date (deadline), Assigned To (the technician or team), Assigned By (your name), and Priority (Low / Medium / High)." data-th="คุณต้องกรอกข้อมูลให้ครบ ได้แก่ ประเภทงาน วันที่วางแผน วันครบกำหนด มอบหมายให้ใคร มอบหมายโดยใคร และระดับความสำคัญ (ต่ำ / กลาง / สูง)">You must complete: Job Type (type of repair work), Planned Date (when work will happen), Due Date (deadline), Assigned To (the technician or team), Assigned By (your name), and Priority (Low / Medium / High).</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EEEDFE;color:#3C3489">5</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Tap Submit" data-th="กดปุ่มส่งงาน">Tap Submit</span></div>
+<div class="step-desc"><span class="i18n" data-en='The job status changes to "Assigned" and the technician is notified. The operator can also see the updated status.' data-th='สถานะงานจะเปลี่ยนเป็น "มอบหมายแล้ว" และช่างจะได้รับแจ้งเตือน ผู้แจ้งงานก็จะเห็นสถานะที่อัปเดตเช่นกัน'>The job status changes to "Assigned" and the technician is notified. The operator can also see the updated status.</span></div>
+</div>
+</div>
+</div>
+<div class="divider"></div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="How to create a new planned maintenance job" data-th="วิธีสร้างงานบำรุงรักษาตามแผนใหม่">How to create a new planned maintenance job</span></div>
+<div class="step">
+<div class="step-num" style="background:#EEEDFE;color:#3C3489">1</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en='Tap the "+" (Add) icon in the top right' data-th='กดไอคอน "+" (เพิ่ม) ที่มุมขวาบน'>Tap the "+" (Add) icon in the top right</span></div>
+<div class="step-desc"><span class="i18n" data-en='This opens a blank form in "Create" mode — all fields are editable by you.' data-th='ระบบจะเปิดฟอร์มว่างในโหมด "สร้างงาน" และทุกช่องข้อมูลสามารถแก้ไขได้โดยคุณ'>This opens a blank form in "Create" mode — all fields are editable by you.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EEEDFE;color:#3C3489">2</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Fill all required fields" data-th="กรอกทุกช่องที่จำเป็น">Fill all required fields</span></div>
+<div class="step-desc"><span class="i18n" data-en='Machine name, Job Source (set this to "PlannerJob" or the non-operator option), Start Time, Problem description, Job Type, Planned Date, Due Date, Assigned To, Assigned By, and Priority.' data-th='ได้แก่ ชื่อเครื่อง แหล่งที่มาของงาน (ตั้งเป็น "PlannerJob" หรือประเภทที่ไม่ใช่งานจากผู้แจ้ง) เวลาเริ่ม รายละเอียดปัญหา ประเภทงาน วันที่วางแผน วันครบกำหนด ผู้รับผิดชอบ ผู้มอบหมาย และระดับความสำคัญ'>Machine name, Job Source (set this to "PlannerJob" or the non-operator option), Start Time, Problem description, Job Type, Planned Date, Due Date, Assigned To, Assigned By, and Priority.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EEEDFE;color:#3C3489">3</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en='Tap Submit — job goes straight to "Assigned"' data-th='กดส่งงาน — งานจะเข้าสู่สถานะ "มอบหมายแล้ว" ทันที'>Tap Submit — job goes straight to "Assigned"</span></div>
+<div class="step-desc"><span class="i18n" data-en='Since you are creating and assigning at the same time, the job skips "Reported" and goes directly to Assigned.' data-th='เพราะคุณสร้างงานและมอบหมายพร้อมกัน งานจึงข้ามสถานะ "รายงานแล้ว" และไปที่ "มอบหมายแล้ว" โดยตรง'>Since you are creating and assigning at the same time, the job skips "Reported" and goes directly to Assigned.</span></div>
+</div>
+</div>
+</div>
+<div class="divider"></div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="Confirming a completed repair (your own jobs)" data-th="การยืนยันงานซ่อมที่เสร็จแล้ว (เฉพาะงานที่คุณสร้าง)">Confirming a completed repair (your own jobs)</span></div>
+<div class="notif-box info">
+<div class="notif-title"><span class="i18n" data-en="You get a notification when a technician completes work on a job you created" data-th="คุณจะได้รับแจ้งเตือนเมื่อช่างซ่อมงานที่คุณสร้างเสร็จ">You get a notification when a technician completes work on a job you created</span></div>
+<div class="notif-desc"><span class="i18n" data-en="This only applies to jobs where the source is NOT an operator report. For operator-reported jobs, the operator confirms." data-th="กรณีนี้ใช้เฉพาะงานที่ไม่ได้มาจากการแจ้งของผู้ใช้งานเครื่อง หากเป็นงานที่ผู้ใช้งานแจ้ง ผู้แจ้งงานจะเป็นคนยืนยัน">This only applies to jobs where the source is NOT an operator report. For operator-reported jobs, the operator confirms.</span></div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EAF3DE;color:#3B6D11">✓</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Tap Yes — repair is good" data-th="กด ใช่ — ถ้างานซ่อมเรียบร้อย">Tap Yes — repair is good</span></div>
+<div class="step-desc"><span class="i18n" data-en="Job moves to Done. Closed successfully." data-th='งานจะเปลี่ยนเป็น "เสร็จสมบูรณ์" และปิดงานเรียบร้อย'>Job moves to Done. Closed successfully.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#FCEBEB;color:#A32D2D">✗</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Tap No — repair is not satisfactory" data-th="กด ไม่ใช่ — ถ้างานซ่อมยังไม่เรียบร้อย">Tap No — repair is not satisfactory</span></div>
+<div class="step-desc"><span class="i18n" data-en='Job goes to "Rework". You can now open the job and reassign it — change the technician, update the planned date and due date, then resubmit.' data-th='งานจะไปที่สถานะ "งานแก้ไข" จากนั้นคุณสามารถเปิดงานเพื่อมอบหมายใหม่ เปลี่ยนช่าง เปลี่ยนวันที่วางแผน และวันครบกำหนด แล้วส่งใหม่ได้'>Job goes to "Rework". You can now open the job and reassign it — change the technician, update the planned date and due date, then resubmit.</span></div>
+</div>
+</div>
+</div>
+<div class="divider"></div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="Handling rework — step by step" data-th="การจัดการงานแก้ไข — ทีละขั้นตอน">Handling rework — step by step</span></div>
+<div class="step">
+<div class="step-num" style="background:#FAEEDA;color:#854F0B">1</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en='Find the job with status "Rework"' data-th='หางานที่มีสถานะ "งานแก้ไข"'>Find the job with status "Rework"</span></div>
+<div class="step-desc"><span class="i18n" data-en="It appears in the Recent tab on your dashboard." data-th="งานนี้จะอยู่ในแท็บล่าสุดบนแดชบอร์ดของคุณ">It appears in the Recent tab on your dashboard.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#FAEEDA;color:#854F0B">2</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Tap the edit (pencil) icon" data-th="กดไอคอนแก้ไข (รูปดินสอ)">Tap the edit (pencil) icon</span></div>
+<div class="step-desc"><span class="i18n" data-en="This lets you update assignment details — pick a different technician, or update the dates." data-th="คุณสามารถอัปเดตรายละเอียดการมอบหมายงานได้ เช่น เปลี่ยนช่างหรือแก้ไขวันที่">This lets you update assignment details — pick a different technician, or update the dates.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#FAEEDA;color:#854F0B">3</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Update and resubmit" data-th="อัปเดตแล้วส่งใหม่">Update and resubmit</span></div>
+<div class="step-desc"><span class="i18n" data-en='The job goes back to "Assigned" and the (new or same) technician is notified again.' data-th='งานจะกลับไปเป็นสถานะ "มอบหมายแล้ว" และช่างคนเดิมหรือคนใหม่จะได้รับแจ้งเตือนอีกครั้ง'>The job goes back to "Assigned" and the (new or same) technician is notified again.</span></div>
+</div>
+</div>
+</div>
+<div class="divider"></div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="Generating a report" data-th="การสร้างรายงาน">Generating a report</span></div>
+<div class="step">
+<div class="step-num" style="background:#EEEDFE;color:#3C3489">1</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Tap the download icon (arrow pointing down)" data-th="กดไอคอนดาวน์โหลด (ลูกศรชี้ลง)">Tap the download icon (arrow pointing down)</span></div>
+<div class="step-desc"><span class="i18n" data-en="Found in the top area of your dashboard. A date picker appears." data-th="อยู่บริเวณด้านบนของแดชบอร์ด เมื่อกดแล้วจะมีตัวเลือกวันที่แสดงขึ้น">Found in the top area of your dashboard. A date picker appears.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EEEDFE;color:#3C3489">2</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Select the report date and tap OK" data-th="เลือกวันที่ของรายงานแล้วกด OK">Select the report date and tap OK</span></div>
+<div class="step-desc"><span class="i18n" data-en="The system will generate the report. A loading indicator shows while it processes. This may take a few seconds." data-th="ระบบจะสร้างรายงานให้ โดยจะมีตัวแสดงสถานะระหว่างประมวลผล ซึ่งอาจใช้เวลาไม่กี่วินาที">The system will generate the report. A loading indicator shows while it processes. This may take a few seconds.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EEEDFE;color:#3C3489">3</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en='Tap "Open Report" when it appears' data-th='กด "เปิดรายงาน" เมื่อปุ่มแสดงขึ้น'>Tap "Open Report" when it appears</span></div>
+<div class="step-desc"><span class="i18n" data-en="The report file opens. You can save or share it from there." data-th="ไฟล์รายงานจะเปิดขึ้น และคุณสามารถบันทึกหรือแชร์ต่อได้จากตรงนั้น">The report file opens. You can save or share it from there.</span></div>
+</div>
+</div>
+</div>
+<div class="divider"></div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="Common questions" data-th="คำถามที่พบบ่อย">Common questions</span></div>
+<div class="faq" id="faq-p1">
+<div class="faq-q" onclick="toggleFaq('faq-p1')"><span class="i18n" data-en="I tapped Submit but got an error about required fields." data-th="ฉันกดส่งงานแล้วขึ้นข้อผิดพลาดเรื่องข้อมูลบังคับ">I tapped Submit but got an error about required fields.</span><span class="chevron" id="ch-faq-p1">▼</span></div>
+<div class="faq-a" id="body-faq-p1"><span class="i18n" data-en="All five planning fields must be filled: Assigned To (technician name), Planned Date, Due Date, Job Type, and Job Source. Check each one — even if it looks filled, try selecting again. The error message tells you which one is missing." data-th="ต้องกรอกข้อมูลฝั่งวางแผนให้ครบ 5 ช่อง ได้แก่ มอบหมายให้ใคร วันที่วางแผน วันครบกำหนด ประเภทงาน และแหล่งที่มาของงาน ตรวจสอบทุกช่อง แม้ดูเหมือนกรอกแล้วก็ควรลองเลือกใหม่อีกครั้ง โดยข้อความผิดพลาดจะบอกว่าขาดช่องไหน">All five planning fields must be filled: Assigned To (technician name), Planned Date, Due Date, Job Type, and Job Source. Check each one — even if it looks filled, try selecting again. The error message tells you which one is missing.</span></div>
+</div>
+<div class="faq" id="faq-p2">
+<div class="faq-q" onclick="toggleFaq('faq-p2')"><span class="i18n" data-en="Can I edit a job that is already Assigned?" data-th="ฉันแก้ไขงานที่มอบหมายแล้วได้ไหม">Can I edit a job that is already Assigned?</span><span class="chevron" id="ch-faq-p2">▼</span></div>
+<div class="faq-a" id="body-faq-p2"><span class="i18n" data-en="No — once a job is Assigned, you can only edit it again if it comes back as Rework. For urgent changes, contact your admin who has full edit rights at any status." data-th='ไม่ได้ เมื่อสถานะเป็น "มอบหมายแล้ว" จะกลับมาแก้ไขได้อีกครั้งก็ต่อเมื่องานนั้นถูกส่งกลับเป็น "งานแก้ไข" หากมีเหตุจำเป็นเร่งด่วน ให้ติดต่อแอดมินซึ่งมีสิทธิ์แก้ไขทุกสถานะ'>No — once a job is Assigned, you can only edit it again if it comes back as Rework. For urgent changes, contact your admin who has full edit rights at any status.</span></div>
+</div>
+<div class="faq" id="faq-p3">
+<div class="faq-q" onclick="toggleFaq('faq-p3')"><span class="i18n" data-en="The planner dashboard shows jobs from operator reports too. Which ones do I confirm?" data-th="ในแดชบอร์ดแพลนเนอร์มีทั้งงานจากผู้แจ้งและงานอื่น แล้วฉันต้องยืนยันงานไหน">The planner dashboard shows jobs from operator reports too. Which ones do I confirm?</span><span class="chevron" id="ch-faq-p3">▼</span></div>
+<div class="faq-a" id="body-faq-p3"><span class="i18n" data-en='You only confirm completion of jobs where the Job Source is NOT "OperatorReport". You can see the Job Source label on each card in your gallery. For operator-reported jobs, the confirmation popup goes to the operator, not you.' data-th='คุณต้องยืนยันเฉพาะงานที่ Job Source ไม่ใช่ "OperatorReport" โดยดูจากป้าย Job Source บนการ์ดแต่ละใบในแกลเลอรี ถ้าเป็นงานที่ผู้ใช้งานเครื่องแจ้ง หน้าต่างยืนยันจะไปที่ผู้แจ้งงาน ไม่ใช่คุณ'>You only confirm completion of jobs where the Job Source is NOT "OperatorReport". You can see the Job Source label on each card in your gallery. For operator-reported jobs, the confirmation popup goes to the operator, not you.</span></div>
+</div>
+<div class="faq" id="faq-p4">
+<div class="faq-q" onclick="toggleFaq('faq-p4')"><span class="i18n" data-en="A job in Rework — can the technician fix it without me reassigning it?" data-th="งานที่อยู่ในสถานะงานแก้ไข ช่างสามารถกลับไปแก้ได้เลยโดยไม่ต้องรอฉันมอบหมายใหม่ไหม">A job in Rework — can the technician fix it without me reassigning it?</span><span class="chevron" id="ch-faq-p4">▼</span></div>
+<div class="faq-a" id="body-faq-p4"><span class="i18n" data-en="Yes. For Rework jobs the technician can open the job, redo the work, and resubmit without you reassigning. You will receive another completion notification. You do not have to reschedule unless you want to change the technician or dates." data-th="ได้ สำหรับงานแก้ไข ช่างสามารถเปิดงาน เข้าไปแก้งาน แล้วส่งใหม่ได้เลยโดยไม่ต้องรอคุณมอบหมายซ้ำ คุณจะได้รับการแจ้งเตือนเมื่อซ่อมเสร็จอีกครั้ง และไม่จำเป็นต้องจัดตารางใหม่ เว้นแต่คุณต้องการเปลี่ยนช่างหรือวันที่">Yes. For Rework jobs the technician can open the job, redo the work, and resubmit without you reassigning. You will receive another completion notification. You do not have to reschedule unless you want to change the technician or dates.</span></div>
+</div>
+</div>
+</div>
+<!-- TECHNICIAN PANEL -->
+<div class="panel" id="panel-technician">
+<div class="role-header">
+<div class="role-badge" style="background:#EAF3DE">🔧</div>
+<div>
+<div class="role-title"><span class="i18n" data-en="Technician Guide" data-th="คู่มือช่างซ่อม">Technician Guide</span></div>
+<div class="role-sub"><span class="i18n" data-en="For maintenance staff who carry out repairs and log the work done" data-th="สำหรับทีมซ่อมบำรุงที่ลงมือซ่อมและบันทึกรายละเอียดงานที่ทำ">For maintenance staff who carry out repairs and log the work done</span></div>
+</div>
+</div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="What is your job in this app?" data-th="หน้าที่ของคุณในแอปนี้คืออะไร">What is your job in this app?</span></div>
+<div class="step">
+<div class="step-num" style="background:#EAF3DE;color:#3B6D11">1</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="You receive assigned jobs" data-th="คุณรับงานที่ถูกมอบหมาย">You receive assigned jobs</span></div>
+<div class="step-desc"><span class="i18n" data-en='When a planner assigns a repair to you, you get a notification. The job appears on your dashboard with status "Assigned".' data-th='เมื่อแพลนเนอร์มอบหมายงานให้คุณ ระบบจะแจ้งเตือน และงานจะขึ้นบนแดชบอร์ดของคุณในสถานะ "มอบหมายแล้ว"'>When a planner assigns a repair to you, you get a notification. The job appears on your dashboard with status "Assigned".</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EAF3DE;color:#3B6D11">2</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="You do the repair and fill in the report" data-th="คุณทำการซ่อมและกรอกรายงาน">You do the repair and fill in the report</span></div>
+<div class="step-desc"><span class="i18n" data-en='After fixing the machine, you open the job and record: what caused the problem, what you did to fix it, when you finished, your name, and an "after" photo.' data-th="หลังซ่อมเครื่องแล้ว ให้เปิดงานและบันทึกข้อมูลว่า ปัญหาเกิดจากอะไร คุณแก้อย่างไร ซ่อมเสร็จเมื่อไร ใครเป็นผู้ดำเนินการ และแนบรูปหลังซ่อม">After fixing the machine, you open the job and record: what caused the problem, what you did to fix it, when you finished, your name, and an "after" photo.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EAF3DE;color:#3B6D11">3</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="You submit — and wait for confirmation" data-th="คุณส่งงาน — แล้วรอการยืนยัน">You submit — and wait for confirmation</span></div>
+<div class="step-desc"><span class="i18n" data-en='After you submit, either the operator (for their own reported jobs) or the planner (for planned maintenance) will confirm the repair is complete. If they say no, the job comes back to you as "Rework".' data-th='หลังจากคุณส่งงานแล้ว ผู้แจ้งงานหรือแพลนเนอร์จะเป็นผู้ยืนยันว่าซ่อมเสร็จจริงหรือไม่ ถ้าพวกเขากดไม่ใช่ งานจะกลับมาหาคุณในสถานะ "งานแก้ไข"'>After you submit, either the operator (for their own reported jobs) or the planner (for planned maintenance) will confirm the repair is complete. If they say no, the job comes back to you as "Rework".</span></div>
+</div>
+</div>
+</div>
+<div class="divider"></div><div class="notif-box warn"><div class="notif-title i18n" data-en="Important — Start Time is required for planner-assigned jobs" data-th="สำคัญ — งานที่แพลนเนอร์มอบหมายต้องกรอกเวลาเริ่ม">Important — Start Time is required for planner-assigned jobs</div><div class="notif-desc i18n" data-en="If the planner created or assigned the job, you must enter Start Time before you can submit the repair. Operator-reported jobs already use the operator’s Start Time." data-th="ถ้างานนี้แพลนเนอร์เป็นผู้สร้างหรือผู้มอบหมาย คุณต้องกรอกเวลาเริ่มก่อนจึงจะส่งงานซ่อมได้ ส่วนงานที่ผู้แจ้งงานเป็นคนแจ้ง จะใช้เวลาเริ่มของผู้แจ้งงานเดิม">If the planner created or assigned the job, you must enter Start Time before you can submit the repair. Operator-reported jobs already use the operator’s Start Time.</div></div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="What you will see on your dashboard" data-th="สิ่งที่คุณจะเห็นบนแดชบอร์ด">What you will see on your dashboard</span></div>
+<div class="step">
+<div class="step-num" style="background:#EAF3DE;color:#3B6D11">A</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Assigned — jobs waiting for you to start" data-th="มอบหมายแล้ว — งานที่รอให้คุณเริ่ม">Assigned — jobs waiting for you to start</span></div>
+<div class="step-desc"><span class="i18n" data-en="These are your active work orders. Each card shows the machine name, the problem description, the planned date, and who assigned it." data-th="นี่คืองานที่กำลังรอคุณดำเนินการ โดยแต่ละการ์ดจะแสดงชื่อเครื่อง รายละเอียดปัญหา วันที่วางแผน และผู้มอบหมายงาน">These are your active work orders. Each card shows the machine name, the problem description, the planned date, and who assigned it.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#FAEEDA;color:#854F0B">R</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Rework — jobs sent back for another attempt" data-th="งานแก้ไข — งานที่ถูกส่งกลับมาให้แก้อีกครั้ง">Rework — jobs sent back for another attempt</span></div>
+<div class="step-desc"><span class="i18n" data-en="The operator or planner was not satisfied with the repair. You need to redo the work and submit again." data-th="ผู้แจ้งงานหรือแพลนเนอร์ยังไม่พอใจกับผลการซ่อม คุณต้องกลับไปแก้ไขและส่งงานอีกครั้ง">The operator or planner was not satisfied with the repair. You need to redo the work and submit again.</span></div>
+</div>
+</div>
+<div class="tip"><span class="i18n" data-en="You only see jobs that have been assigned to you. You cannot see all jobs in the system." data-th="คุณจะเห็นเฉพาะงานที่มอบหมายให้คุณเท่านั้น คุณไม่สามารถเห็นทุกงานในระบบ">You only see jobs that have been assigned to you. You cannot see all jobs in the system.</span></div>
+</div>
+<div class="divider"></div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="How to complete and submit a repair — step by step" data-th="วิธีซ่อมงานให้เสร็จและส่งงาน — ทีละขั้นตอน">How to complete and submit a repair — step by step</span></div>
+<div class="step">
+<div class="step-num" style="background:#EAF3DE;color:#3B6D11">1</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Open the assigned job" data-th="เปิดงานที่ถูกมอบหมาย">Open the assigned job</span></div>
+<div class="step-desc"><span class="i18n" data-en='Find the job on your dashboard. Read the problem description and look at the "before" photo uploaded by the operator.' data-th="หางานจากแดชบอร์ดของคุณ อ่านรายละเอียดปัญหาและดูรูปก่อนซ่อมที่ผู้แจ้งงานอัปโหลดไว้">Find the job on your dashboard. Read the problem description and look at the "before" photo uploaded by the operator.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EAF3DE;color:#3B6D11">2</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Do the repair on the machine" data-th="ลงมือซ่อมเครื่องจักร">Do the repair on the machine</span></div>
+<div class="step-desc"><span class="i18n" data-en='Complete your maintenance work. Take an "after" photo of the machine once it is repaired.' data-th="ทำงานซ่อมให้เรียบร้อย และถ่ายรูปหลังซ่อมของเครื่องเมื่อซ่อมเสร็จแล้ว">Complete your maintenance work. Take an "after" photo of the machine once it is repaired.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EAF3DE;color:#3B6D11">3</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Tap the edit (pencil) icon on the job" data-th="กดไอคอนแก้ไข (รูปดินสอ) ที่งานนั้น">Tap the edit (pencil) icon on the job</span></div>
+<div class="step-desc"><span class="i18n" data-en="This opens the form for you to fill in your repair details. Some fields will already show the operator's information (machine name, problem) — you cannot change those." data-th="ระบบจะเปิดฟอร์มให้คุณกรอกรายละเอียดการซ่อม โดยบางช่องจะแสดงข้อมูลจากผู้แจ้งงานไว้แล้ว เช่น ชื่อเครื่องและปัญหา ซึ่งคุณแก้ไขไม่ได้">This opens the form for you to fill in your repair details. Some fields will already show the operator's information (machine name, problem) — you cannot change those.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EAF3DE;color:#3B6D11">4</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Set the End Time" data-th="ตั้งเวลาจบ">Set the End Time</span></div>
+<div class="step-desc"><span class="i18n" data-en="The date and hour when you finished the repair. This defaults to right now — adjust it if you finished earlier." data-th="เลือกวันที่และเวลาที่คุณซ่อมเสร็จ ช่องนี้จะตั้งเป็นเวลาปัจจุบันให้อัตโนมัติ ถ้าคุณซ่อมเสร็จก่อนหน้านี้ให้แก้ไขเวลา">The date and hour when you finished the repair. This defaults to right now — adjust it if you finished earlier.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EAF3DE;color:#3B6D11">5</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Write the Root Cause" data-th="กรอกสาเหตุหลัก">Write the Root Cause</span></div>
+<div class="step-desc"><span class="i18n" data-en='Explain WHY the machine broke — e.g. "worn bearing due to lack of lubrication" or "electrical short from water ingress". Be specific — this helps prevent the same failure in future.' data-th='อธิบายว่าเครื่องเสียเพราะอะไร เช่น "ลูกปืนสึกจากการหล่อลื่นไม่พอ" หรือ "ไฟช็อตจากน้ำเข้า" ควรระบุให้ชัด เพราะช่วยป้องกันไม่ให้เกิดซ้ำ'>Explain WHY the machine broke — e.g. "worn bearing due to lack of lubrication" or "electrical short from water ingress". Be specific — this helps prevent the same failure in future.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EAF3DE;color:#3B6D11">6</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Write the Solution" data-th="กรอกวิธีแก้ไข">Write the Solution</span></div>
+<div class="step-desc"><span class="i18n" data-en='Explain WHAT you did to fix it — e.g. "replaced bearing, cleaned lubrication lines, tested for 10 minutes at full speed". Be clear so others can reference this record.' data-th='อธิบายว่าคุณแก้ไขอย่างไร เช่น "เปลี่ยนลูกปืน ทำความสะอาดทางเดินน้ำมันหล่อลื่น และทดสอบเดินเครื่อง 10 นาทีที่ความเร็วเต็ม" ควรเขียนให้ชัดเพื่อให้คนอื่นอ้างอิงงานนี้ได้'>Explain WHAT you did to fix it — e.g. "replaced bearing, cleaned lubrication lines, tested for 10 minutes at full speed". Be clear so others can reference this record.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EAF3DE;color:#3B6D11">7</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Select your name (Action By)" data-th="เลือกชื่อของคุณ (ผู้ดำเนินการ)">Select your name (Action By)</span></div>
+<div class="step-desc"><span class="i18n" data-en="Pick your name from the dropdown list. If multiple technicians worked on this job, you can select all of them." data-th="เลือกชื่อของคุณจากดรอปดาวน์ หากมีหลายคนช่วยกันทำงานนี้ สามารถเลือกได้ครบทุกคน">Pick your name from the dropdown list. If multiple technicians worked on this job, you can select all of them.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EAF3DE;color:#3B6D11">8</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Upload the After photo" data-th="อัปโหลดรูปหลังซ่อม">Upload the After photo</span></div>
+<div class="step-desc"><span class="i18n" data-en="Tap the photo upload area and choose your after-repair photo. This is important for the operator or planner to verify the machine looks correct." data-th="กดพื้นที่อัปโหลดรูปแล้วเลือกรูปหลังซ่อมของคุณ รูปนี้สำคัญเพื่อให้ผู้แจ้งงานหรือแพลนเนอร์ตรวจสอบสภาพเครื่องได้">Tap the photo upload area and choose your after-repair photo. This is important for the operator or planner to verify the machine looks correct.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#EAF3DE;color:#3B6D11">9</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Tap Submit" data-th="กดปุ่มส่งงาน">Tap Submit</span></div>
+<div class="step-desc"><span class="i18n" data-en='The job status changes to "Service Completed". The appropriate person (operator or planner) is notified to confirm the job. Your work here is done — unless it comes back as Rework.' data-th='สถานะงานจะเปลี่ยนเป็น "ซ่อมเสร็จแล้ว" และคนที่เกี่ยวข้องจะได้รับแจ้งเตือนเพื่อยืนยันงาน งานของคุณถือว่าเสร็จ เว้นแต่งานจะถูกส่งกลับมาเป็น "งานแก้ไข"'>The job status changes to "Service Completed". The appropriate person (operator or planner) is notified to confirm the job. Your work here is done — unless it comes back as Rework.</span></div>
+</div>
+</div>
+<div class="tip"><span class="i18n" data-en="For planned maintenance jobs (not from an operator), you may also need to fill in the Start Time if it was not pre-filled." data-th="สำหรับงานบำรุงรักษาตามแผนที่ไม่ได้มาจากผู้แจ้งงาน คุณอาจต้องกรอกเวลาเริ่ม หากระบบยังไม่ได้ใส่ไว้">For planned maintenance jobs (not from an operator), you may also need to fill in the Start Time if it was not pre-filled.</span></div>
+</div>
+<div class="divider"></div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="What happens after you submit" data-th="หลังจากคุณส่งงานแล้วจะเกิดอะไรขึ้น">What happens after you submit</span></div>
+<div class="flow-row">
+<span class="pill p-green"><span class="i18n" data-en="Service Completed" data-th="ซ่อมเสร็จแล้ว">Service Completed</span></span>
+<span class="flow-arrow">→</span>
+<span style="font-size:13px;color:var(--color-text-secondary)"><span class="i18n" data-en="Operator or planner reviews" data-th="ผู้แจ้งงานหรือแพลนเนอร์ตรวจสอบ">Operator or planner reviews</span></span>
+</div>
+<div class="notif-box success">
+<div class="notif-title"><span class="i18n" data-en="If they tap Yes — job is Done" data-th="ถ้ากด ใช่ — งานจะเสร็จสมบูรณ์">If they tap Yes — job is Done</span></div>
+<div class="notif-desc"><span class="i18n" data-en="The job closes. No further action from you." data-th="งานจะถูกปิด และคุณไม่ต้องทำอะไรต่อ">The job closes. No further action from you.</span></div>
+</div>
+<div class="notif-box warn">
+<div class="notif-title"><span class="i18n" data-en="If they tap No — job becomes Rework" data-th="ถ้ากด ไม่ใช่ — งานจะกลายเป็นงานแก้ไข">If they tap No — job becomes Rework</span></div>
+<div class="notif-desc"><span class="i18n" data-en="You will receive a notification. The job reappears on your dashboard. Read the job again to understand the issue, redo the work, and submit a new report following the same steps above." data-th="คุณจะได้รับแจ้งเตือน งานจะกลับมาแสดงบนแดชบอร์ดของคุณ ให้เปิดอ่านงานอีกครั้งเพื่อเข้าใจปัญหา กลับไปแก้ไข แล้วส่งงานใหม่ตามขั้นตอนเดิม">You will receive a notification. The job reappears on your dashboard. Read the job again to understand the issue, redo the work, and submit a new report following the same steps above.</span></div>
+</div>
+</div>
+<div class="divider"></div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="Handling rework — what to do" data-th="การจัดการงานแก้ไข — ต้องทำอะไร">Handling rework — what to do</span></div>
+<div class="step">
+<div class="step-num" style="background:#FAEEDA;color:#854F0B">1</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Open the Rework job on your dashboard" data-th="เปิดงานแก้ไขจากแดชบอร์ด">Open the Rework job on your dashboard</span></div>
+<div class="step-desc"><span class="i18n" data-en="Read the original problem and your previous repair notes. Think about what might have been missed." data-th="อ่านปัญหาเดิมและบันทึกการซ่อมครั้งก่อนของคุณ แล้วคิดว่ายังมีอะไรที่พลาดไป">Read the original problem and your previous repair notes. Think about what might have been missed.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#FAEEDA;color:#854F0B">2</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Redo the repair" data-th="กลับไปแก้ไขงานอีกครั้ง">Redo the repair</span></div>
+<div class="step-desc"><span class="i18n" data-en='Go back to the machine and fix the remaining issue. Take a new "after" photo showing the correct state.' data-th="กลับไปที่เครื่องและแก้ปัญหาที่เหลืออยู่ จากนั้นถ่ายรูปหลังซ่อมใหม่ที่แสดงสภาพเครื่องที่ถูกต้อง">Go back to the machine and fix the remaining issue. Take a new "after" photo showing the correct state.</span></div>
+</div>
+</div>
+<div class="step">
+<div class="step-num" style="background:#FAEEDA;color:#854F0B">3</div>
+<div class="step-body">
+<div class="step-title"><span class="i18n" data-en="Tap edit, update the details, and submit again" data-th="กดแก้ไข อัปเดตรายละเอียด แล้วส่งอีกครั้ง">Tap edit, update the details, and submit again</span></div>
+<div class="step-desc"><span class="i18n" data-en="Update End Time, Root Cause, and Solution with the new information. Upload the new photo. Tap Submit. The confirmation process starts again." data-th="อัปเดตเวลาจบ สาเหตุหลัก และวิธีแก้ไขด้วยข้อมูลล่าสุด อัปโหลดรูปใหม่ แล้วกดส่งงาน จากนั้นขั้นตอนการยืนยันจะเริ่มใหม่อีกครั้ง">Update End Time, Root Cause, and Solution with the new information. Upload the new photo. Tap Submit. The confirmation process starts again.</span></div>
+</div>
+</div>
+<div class="tip"><span class="i18n" data-en="You do not need to wait for the planner to reassign a Rework job. You can go in and submit your new report at any time." data-th="คุณไม่จำเป็นต้องรอให้แพลนเนอร์มอบหมายงานแก้ไขใหม่ สามารถเข้าไปแก้ไขและส่งงานใหม่ได้ทันที">You do not need to wait for the planner to reassign a Rework job. You can go in and submit your new report at any time.</span></div>
+</div>
+<div class="section"><div class="section-title i18n" data-en="Common machine issue phrases" data-th="คำที่ใช้บ่อยเกี่ยวกับอาการเครื่อง">Common machine issue phrases</div><div class="step"><div class="step-num" style="background:#F1EFE8;color:#5F5E5A">•</div><div class="step-body"><div class="step-title i18n" data-en="Machine stopped suddenly" data-th="เครื่องหยุดกะทันหัน">Machine stopped suddenly</div></div></div><div class="step"><div class="step-num" style="background:#F1EFE8;color:#5F5E5A">•</div><div class="step-body"><div class="step-title i18n" data-en="Motor not running" data-th="มอเตอร์ไม่ทำงาน">Motor not running</div></div></div><div class="step"><div class="step-num" style="background:#F1EFE8;color:#5F5E5A">•</div><div class="step-body"><div class="step-title i18n" data-en="Sensor not detecting" data-th="เซ็นเซอร์ไม่จับ">Sensor not detecting</div></div></div><div class="step"><div class="step-num" style="background:#F1EFE8;color:#5F5E5A">•</div><div class="step-body"><div class="step-title i18n" data-en="No output signal" data-th="ไม่มีสัญญาณออก">No output signal</div></div></div><div class="step"><div class="step-num" style="background:#F1EFE8;color:#5F5E5A">•</div><div class="step-body"><div class="step-title i18n" data-en="Intermittent issue" data-th="บางครั้งทำงาน บางครั้งไม่ทำงาน">Intermittent issue</div></div></div><div class="step"><div class="step-num" style="background:#F1EFE8;color:#5F5E5A">•</div><div class="step-body"><div class="step-title i18n" data-en="Loose wiring" data-th="สายไฟหลวม">Loose wiring</div></div></div><div class="step"><div class="step-num" style="background:#F1EFE8;color:#5F5E5A">•</div><div class="step-body"><div class="step-title i18n" data-en="Air not coming" data-th="ลมไม่มา">Air not coming</div></div></div><div class="step"><div class="step-num" style="background:#F1EFE8;color:#5F5E5A">•</div><div class="step-body"><div class="step-title i18n" data-en="Valve not working" data-th="วาล์วไม่ทำงาน">Valve not working</div></div></div></div><div class="divider"></div>
+<div class="section">
+<div class="section-title"><span class="i18n" data-en="Common questions" data-th="คำถามที่พบบ่อย">Common questions</span></div>
+<div class="faq" id="faq-t1">
+<div class="faq-q" onclick="toggleFaq('faq-t1')"><span class="i18n" data-en="I do not see the edit pencil icon on the job." data-th="ฉันไม่เห็นไอคอนแก้ไขรูปดินสอในงาน">I do not see the edit pencil icon on the job.</span><span class="chevron" id="ch-faq-t1">▼</span></div>
+<div class="faq-a" id="body-faq-t1"><span class="i18n" data-en='The edit icon only shows when the job is in "Assigned" or "Rework" status. If the job is Reported (not yet assigned to you), or already Service Completed / Done, you cannot edit it. Contact your planner if you need to make a change.' data-th='ไอคอนแก้ไขจะแสดงเฉพาะเมื่องานอยู่ในสถานะ "มอบหมายแล้ว" หรือ "งานแก้ไข" เท่านั้น หากงานยังเป็น "รายงานแล้ว" หรือเป็น "ซ่อมเสร็จแล้ว / เสร็จสมบูรณ์" คุณจะไม่สามารถแก้ไขได้ หากต้องการเปลี่ยนข้อมูลให้ติดต่อแพลนเนอร์'>The edit icon only shows when the job is in "Assigned" or "Rework" status. If the job is Reported (not yet assigned to you), or already Service Completed / Done, you cannot edit it. Contact your planner if you need to make a change.</span></div>
+</div>
+<div class="faq" id="faq-t2">
+<div class="faq-q" onclick="toggleFaq('faq-t2')"><span class="i18n" data-en="The submit button is greyed out." data-th="ปุ่มส่งงานเป็นสีเทา กดไม่ได้">The submit button is greyed out.</span><span class="chevron" id="ch-faq-t2">▼</span></div>
+<div class="faq-a" id="body-faq-t2"><span class="i18n" data-en="All required fields must be filled. Check Root Cause, Solution, End Time, Action By (your name), and the After photo. Any blank required field will stop submission. Required fields are marked with a red asterisk (*)." data-th="ต้องกรอกทุกช่องที่บังคับให้ครบ ตรวจสอบสาเหตุหลัก วิธีแก้ไข เวลาจบ ผู้ดำเนินการ และรูปหลังซ่อม หากมีช่องบังคับว่างอยู่ ระบบจะไม่ยอมให้ส่ง ช่องบังคับจะมีเครื่องหมายดอกจันสีแดง (*)">All required fields must be filled. Check Root Cause, Solution, End Time, Action By (your name), and the After photo. Any blank required field will stop submission. Required fields are marked with a red asterisk (*).</span></div>
+</div>
+<div class="faq" id="faq-t3">
+<div class="faq-q" onclick="toggleFaq('faq-t3')"><span class="i18n" data-en="There is no Start Time field in my form." data-th="ในฟอร์มของฉันไม่มีช่องเวลาเริ่ม">There is no Start Time field in my form.</span><span class="chevron" id="ch-faq-t3">▼</span></div>
+<div class="faq-a" id="body-faq-t3"><span class="i18n" data-en="For jobs reported by an operator, the start time is already set by the operator and you cannot change it. You will only see the Start Time field on planned maintenance jobs (not from an operator)." data-th="สำหรับงานที่ผู้ใช้งานเครื่องเป็นคนแจ้ง เวลาเริ่มจะถูกกำหนดไว้แล้วโดยผู้แจ้ง และคุณไม่สามารถแก้ไขได้ คุณจะเห็นช่องเวลาเริ่มเฉพาะงานบำรุงรักษาตามแผนที่ไม่ได้มาจากผู้แจ้งงาน">For jobs reported by an operator, the start time is already set by the operator and you cannot change it. You will only see the Start Time field on planned maintenance jobs (not from an operator).</span></div>
+</div>
+<div class="faq" id="faq-t4">
+<div class="faq-q" onclick="toggleFaq('faq-t4')"><span class="i18n" data-en="My name is not in the Action By list." data-th="ชื่อของฉันไม่มีในรายการผู้ดำเนินการ">My name is not in the Action By list.</span><span class="chevron" id="ch-faq-t4">▼</span></div>
+<div class="faq-a" id="body-faq-t4"><span class="i18n" data-en="Contact your admin or planner to add your name to the technician list in the system. Once added, your name will appear in the dropdown for all future jobs." data-th="ให้ติดต่อแอดมินหรือแพลนเนอร์เพื่อเพิ่มชื่อของคุณในรายชื่อช่างของระบบ เมื่อเพิ่มแล้วชื่อของคุณจะขึ้นในดรอปดาวน์สำหรับงานครั้งต่อไปทั้งหมด">Contact your admin or planner to add your name to the technician list in the system. Once added, your name will appear in the dropdown for all future jobs.</span></div>
+</div>
+<div class="faq" id="faq-t5">
+<div class="faq-q" onclick="toggleFaq('faq-t5')"><span class="i18n" data-en="I submitted but forgot to add the After photo." data-th="ฉันส่งงานแล้วแต่ลืมแนบรูปหลังซ่อม">I submitted but forgot to add the After photo.</span><span class="chevron" id="ch-faq-t5">▼</span></div>
+<div class="faq-a" id="body-faq-t5"><span class="i18n" data-en="Once submitted you cannot edit a Service Completed job yourself. Ask your admin to edit the record and add the photo. Going forward, always take the photo before opening the form so it is ready to upload." data-th='เมื่อส่งงานแล้ว คุณจะไม่สามารถแก้ไขงานที่อยู่ในสถานะ "ซ่อมเสร็จแล้ว" ได้เอง ให้ขอแอดมินช่วยแก้ไขรายการและเพิ่มรูปให้ ครั้งต่อไปควรถ่ายรูปไว้ก่อนเปิดฟอร์มเพื่อพร้อมอัปโหลด'>Once submitted you cannot edit a Service Completed job yourself. Ask your admin to edit the record and add the photo. Going forward, always take the photo before opening the form so it is ready to upload.</span></div>
+</div>
+<div class="faq" id="faq-t6"><div class="faq-q" onclick="toggleFaq('faq-t6')"><span class="i18n" data-en="Planner assigned this job. Do I have to enter Start Time?" data-th="ถ้าแพลนเนอร์มอบหมายงานนี้ ฉันต้องกรอกเวลาเริ่มไหม">Planner assigned this job. Do I have to enter Start Time?</span><span class="chevron" id="ch-faq-t6">▼</span></div><div class="faq-a" id="body-faq-t6"><span class="i18n" data-en="Yes. For planner-assigned or planner-created jobs, Start Time is required and must be entered before submission. For operator-reported jobs, the Start Time already comes from the operator, so you do not need to enter it again." data-th="ต้องกรอก สำหรับงานที่แพลนเนอร์สร้างหรือมอบหมาย คุณต้องใส่เวลาเริ่มก่อนส่งงาน แต่ถ้าเป็นงานที่ผู้แจ้งงานเป็นคนแจ้ง เวลาเริ่มจะมาจากฝั่งผู้แจ้งอยู่แล้ว คุณจึงไม่ต้องกรอกซ้ำ">Yes. For planner-assigned or planner-created jobs, Start Time is required and must be entered before submission. For operator-reported jobs, the Start Time already comes from the operator, so you do not need to enter it again.</span></div></div></div>
+</div>
+<script>
+function switchTab(role) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    const roles = ['operator','planner','technician'];
+    t.classList.toggle('active', roles[i] === role);
+  });
+  document.querySelectorAll('.panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'panel-' + role);
+  });
+}
+function toggleFaq(id) {
+  const body = document.getElementById('body-' + id);
+  const ch = document.getElementById('ch-' + id);
+  const open = body.classList.toggle('open');
+  ch.classList.toggle('open', open);
+}
+
+function setLanguage(lang){
+  document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
+  document.querySelectorAll('.i18n').forEach(el => {
+    const txt = el.dataset[lang.toLowerCase()];
+    if (txt !== undefined) el.textContent = txt;
+  });
+  try { localStorage.setItem('maintenanceGuideLang', lang); } catch(e) {}
+}
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+});
+try {
+  const savedLang = localStorage.getItem('maintenanceGuideLang') || 'EN';
+  setLanguage(savedLang);
+} catch(e) {
+  setLanguage('EN');
+}
+</script>
